@@ -17,13 +17,16 @@ jobs:
       - run: npm ci
       - run: npm run db:init
         env:
-          JWT_SECRET: ci-test-secret
+          JWT_SECRET: ci-test-secret-that-is-at-least-32-characters-long
           SQLITE_DB_PATH: ./data/welcome-hub-ci.db
       - run: npm run format:check
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm run test
       - run: npm run build
+        env:
+          JWT_SECRET: ci-test-secret-that-is-at-least-32-characters-long
+          SQLITE_DB_PATH: ./data/welcome-hub-ci.db
 
   e2e:
     runs-on: ubuntu-latest
@@ -37,14 +40,19 @@ jobs:
       - run: npm ci
       - run: npm run db:init
         env:
-          JWT_SECRET: ci-test-secret
+          JWT_SECRET: ci-test-secret-that-is-at-least-32-characters-long
           SQLITE_DB_PATH: ./data/welcome-hub-ci.db
       - run: npx playwright install chromium --with-deps
       - run: npm run format:check
       - run: npm run build
+        env:
+          JWT_SECRET: ci-test-secret-that-is-at-least-32-characters-long
+          SQLITE_DB_PATH: ./data/welcome-hub-ci.db
       - run: npm run test:e2e
         env:
           CI: true
+          JWT_SECRET: ci-test-secret-that-is-at-least-32-characters-long
+          SQLITE_DB_PATH: ./data/welcome-hub-ci.db
           PLAYWRIGHT_BASE_URL: http://localhost:8080
       - uses: actions/upload-artifact@v4
         if: failure()

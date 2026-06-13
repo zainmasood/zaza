@@ -80,7 +80,16 @@ function ErrorCodesPage() {
     recommended_solution: "",
     occurrences_count: 0,
   });
-  const [solutionDialogItem, setSolutionDialogItem] = useState<any>(null);
+  const [solutionDialogItem, setSolutionDialogItem] = useState<{
+    id: string;
+    code: string;
+    category: string;
+    description: string | null;
+    common_causes: string | null;
+    recommended_solution: string | null;
+    occurrences_count: number;
+    product_id: string | null;
+  } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const copyToClipboard = async (text: string, itemId?: string) => {
@@ -203,42 +212,60 @@ function ErrorCodesPage() {
             </div>
           ) : (
             filtered.map((item) => (
-              <Card key={item.id} className="flex flex-col h-full hover:shadow-md transition-shadow">
+              <Card
+                key={item.id}
+                className="flex flex-col h-full hover:shadow-md transition-shadow"
+              >
                 <CardHeader className="pb-3 flex flex-row items-start justify-between space-y-0">
                   <div className="flex flex-col gap-1.5">
                     <CardTitle className="text-lg font-bold flex items-center gap-2">
-                      <span dir="ltr" className="bg-muted px-2 py-0.5 rounded text-primary">{item.code}</span>
+                      <span dir="ltr" className="bg-muted px-2 py-0.5 rounded text-primary">
+                        {item.code}
+                      </span>
                     </CardTitle>
                     <span className="text-xs text-muted-foreground">
-                      المنتج: {products.find((product) => product.id === item.product_id)?.model ?? "—"}
+                      المنتج:{" "}
+                      {products.find((product) => product.id === item.product_id)?.model ?? "—"}
                     </span>
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     {item.category === "technical" ? (
-                      <Badge variant="outline" className="border-orange-200 text-orange-700 bg-orange-50 gap-1">
+                      <Badge
+                        variant="outline"
+                        className="border-orange-200 text-orange-700 bg-orange-50 gap-1"
+                      >
                         <Wrench className="w-3 h-3" /> تقني
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="border-blue-200 text-blue-700 bg-blue-50 gap-1">
+                      <Badge
+                        variant="outline"
+                        className="border-blue-200 text-blue-700 bg-blue-50 gap-1"
+                      >
                         <FileText className="w-3 h-3" /> برمجي
                       </Badge>
                     )}
                     {item.occurrences_count > 10 ? (
-                      <Badge variant="destructive" className="text-[10px]">تكرار عالي ({item.occurrences_count})</Badge>
+                      <Badge variant="destructive" className="text-[10px]">
+                        تكرار عالي ({item.occurrences_count})
+                      </Badge>
                     ) : item.occurrences_count > 0 ? (
-                      <Badge variant="secondary" className="text-[10px]">تكرار ({item.occurrences_count})</Badge>
+                      <Badge variant="secondary" className="text-[10px]">
+                        تكرار ({item.occurrences_count})
+                      </Badge>
                     ) : null}
                   </div>
                 </CardHeader>
                 <CardContent className="flex-1 space-y-3 pb-3">
                   <div>
-                    <span className="text-xs font-semibold text-muted-foreground mb-1 block">الوصف</span>
+                    <span className="text-xs font-semibold text-muted-foreground mb-1 block">
+                      الوصف
+                    </span>
                     <p className="text-sm line-clamp-2">{item.description ?? "لا يوجد وصف"}</p>
                   </div>
                 </CardContent>
                 <CardFooter className="pt-3 border-t flex items-center justify-between gap-2">
-                  <Button 
-                    variant="default" 
+                  <Button
+                    variant="default"
                     className="flex-1"
                     onClick={() => setSolutionDialogItem(item)}
                   >
@@ -272,20 +299,28 @@ function ErrorCodesPage() {
         </div>
 
         {/* Dialog for showing solution details */}
-        <Dialog open={!!solutionDialogItem} onOpenChange={(open) => !open && setSolutionDialogItem(null)}>
+        <Dialog
+          open={!!solutionDialogItem}
+          onOpenChange={(open) => !open && setSolutionDialogItem(null)}
+        >
           <DialogContent className="sm:max-w-xl">
             {solutionDialogItem && (
               <>
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2 text-xl">
                     <Info className="w-5 h-5 text-primary" />
-                    تفاصيل رمز الخطأ <span dir="ltr" className="text-muted-foreground ml-1">[{solutionDialogItem.code}]</span>
+                    تفاصيل رمز الخطأ{" "}
+                    <span dir="ltr" className="text-muted-foreground ml-1">
+                      [{solutionDialogItem.code}]
+                    </span>
                   </DialogTitle>
                   <DialogDescription>
-                    المنتج: {products.find((p) => p.id === solutionDialogItem.product_id)?.model ?? "غير محدد"}
+                    المنتج:{" "}
+                    {products.find((p) => p.id === solutionDialogItem.product_id)?.model ??
+                      "غير محدد"}
                   </DialogDescription>
                 </DialogHeader>
-                
+
                 <ScrollArea className="max-h-[60vh] pr-4">
                   <div className="space-y-6 pt-2">
                     <div className="space-y-1.5">
@@ -312,13 +347,22 @@ function ErrorCodesPage() {
                           الحل المقترح
                         </h4>
                         {solutionDialogItem.recommended_solution && (
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-7 text-xs" 
-                            onClick={() => copyToClipboard(solutionDialogItem.recommended_solution, solutionDialogItem.id)}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 text-xs"
+                            onClick={() =>
+                              copyToClipboard(
+                                solutionDialogItem.recommended_solution ?? "",
+                                solutionDialogItem.id,
+                              )
+                            }
                           >
-                            {copiedId === solutionDialogItem.id ? <Check className="h-3 w-3 ml-1 text-green-600" /> : <Copy className="h-3 w-3 ml-1" />}
+                            {copiedId === solutionDialogItem.id ? (
+                              <Check className="h-3 w-3 ml-1 text-green-600" />
+                            ) : (
+                              <Copy className="h-3 w-3 ml-1" />
+                            )}
                             {copiedId === solutionDialogItem.id ? "تم النسخ" : "نسخ الحل"}
                           </Button>
                         )}

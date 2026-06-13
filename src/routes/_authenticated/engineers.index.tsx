@@ -91,7 +91,6 @@ function EngineersPage() {
     enabled: canManage,
   });
 
-
   const [search, setSearch] = useState("");
   const [availabilityFilter, setAvailabilityFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -125,7 +124,6 @@ function EngineersPage() {
       return bucket.includes(search.toLowerCase());
     });
   }, [engineers, availabilityFilter, typeFilter, search]);
-
 
   const startCreate = () => {
     setCurrentId(undefined);
@@ -293,7 +291,9 @@ function EngineersPage() {
                 filtered.map((item) => (
                   <TableRow
                     key={item.id}
-                    onClick={() => navigate({ to: '/engineers/$engineerId', params: { engineerId: item.id } })}
+                    onClick={() =>
+                      navigate({ to: "/engineers/$engineerId", params: { engineerId: item.id } })
+                    }
                     className="cursor-pointer hover:bg-muted/50"
                   >
                     <TableCell className="font-medium">{item.name}</TableCell>
@@ -309,7 +309,14 @@ function EngineersPage() {
                     <TableCell>{formatDate(item.created_at)}</TableCell>
                     {canManage && (
                       <TableCell className="text-left">
-                        <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); startEdit(item.id); }}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            startEdit(item.id);
+                          }}
+                        >
                           تعديل
                         </Button>
                       </TableCell>
@@ -358,9 +365,9 @@ function EngineersPage() {
                     value={form.whatsapp}
                     onChange={(e) => setForm((p) => ({ ...p, whatsapp: e.target.value }))}
                   />
-                  <Button 
-                    type="button" 
-                    variant="outline" 
+                  <Button
+                    type="button"
+                    variant="outline"
                     size="icon"
                     onClick={() => {
                       if (form.phone) {

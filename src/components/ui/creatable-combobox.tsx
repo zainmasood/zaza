@@ -12,11 +12,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { listSystemOptions } from "@/lib/phase1.functions";
 
 type CreatableComboboxProps = {
@@ -47,13 +43,11 @@ export function CreatableCombobox({
   });
 
   const filteredOptions = options.filter(
-    (opt) => 
-      opt.group === group && 
-      opt.is_active &&
-      (!parentValue || opt.parent_value === parentValue)
+    (opt) =>
+      opt.group === group && opt.is_active && (!parentValue || opt.parent_value === parentValue),
   );
 
-  // We are not auto-creating settings from here anymore as requested by the user, 
+  // We are not auto-creating settings from here anymore as requested by the user,
   // we just display the available options defined in the admin settings panel.
 
   const selectedOption = filteredOptions.find((opt) => opt.value === value);
@@ -68,7 +62,11 @@ export function CreatableCombobox({
           className={cn("w-full justify-between font-normal", className)}
           disabled={disabled}
         >
-          {selectedOption ? selectedOption.label : <span className="text-muted-foreground">{placeholder}</span>}
+          {selectedOption ? (
+            selectedOption.label
+          ) : (
+            <span className="text-muted-foreground">{placeholder}</span>
+          )}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -83,7 +81,9 @@ export function CreatableCombobox({
             <CommandEmpty>
               <div className="flex flex-col items-center gap-2 p-4 text-center">
                 <span className="text-sm text-muted-foreground">لم يتم العثور على نتائج.</span>
-                <span className="text-xs text-muted-foreground">الرجاء إضافتها من إعدادات النظام.</span>
+                <span className="text-xs text-muted-foreground">
+                  الرجاء إضافتها من إعدادات النظام.
+                </span>
               </div>
             </CommandEmpty>
             <CommandGroup>

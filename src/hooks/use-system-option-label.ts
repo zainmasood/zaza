@@ -4,7 +4,7 @@ import { listSystemOptions } from "@/lib/phase1.functions";
 
 export function useSystemOptionLabel(group: string) {
   const listOptionsFn = useServerFn(listSystemOptions);
-  
+
   const { data: options = [], isLoading } = useQuery({
     queryKey: ["system-options"],
     queryFn: () => listOptionsFn(),
@@ -18,7 +18,9 @@ export function useSystemOptionLabel(group: string) {
   };
 
   const getOptions = () => {
-    return options.filter((o) => o.group === group && o.is_active).sort((a, b) => a.sort_order - b.sort_order);
+    return options
+      .filter((o) => o.group === group && o.is_active)
+      .sort((a, b) => a.sort_order - b.sort_order);
   };
 
   return { getLabel, getOptions, isLoading, options };

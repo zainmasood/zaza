@@ -23,9 +23,10 @@ export function getCatalogData(db: Db) {
 }
 
 export function saveCategory(db: Db, data: { id?: string; name_ar: string; slug: string }) {
+  const now = new Date().toISOString().replace("T", " ").slice(0, 19);
   if (data.id) {
     db.update(productCategories)
-      .set({ nameAr: data.name_ar, slug: data.slug })
+      .set({ nameAr: data.name_ar, slug: data.slug, updatedAt: now })
       .where(eq(productCategories.id, data.id))
       .run();
     return;
@@ -36,9 +37,10 @@ export function saveCategory(db: Db, data: { id?: string; name_ar: string; slug:
 }
 
 export function saveBrand(db: Db, data: { id?: string; name: string; category_id: string }) {
+  const now = new Date().toISOString().replace("T", " ").slice(0, 19);
   if (data.id) {
     db.update(brands)
-      .set({ name: data.name, categoryId: data.category_id })
+      .set({ name: data.name, categoryId: data.category_id, updatedAt: now })
       .where(eq(brands.id, data.id))
       .run();
     return;
@@ -67,8 +69,12 @@ export function saveProduct(
     isActive: data.is_active ? 1 : 0,
   };
 
+  const now = new Date().toISOString().replace("T", " ").slice(0, 19);
   if (data.id) {
-    db.update(products).set(values).where(eq(products.id, data.id)).run();
+    db.update(products)
+      .set({ ...values, updatedAt: now })
+      .where(eq(products.id, data.id))
+      .run();
     return;
   }
   db.insert(products)
@@ -103,8 +109,12 @@ export function saveErrorCode(
     occurrencesCount: data.occurrences_count,
   };
 
+  const now = new Date().toISOString().replace("T", " ").slice(0, 19);
   if (data.id) {
-    db.update(errorCodes).set(values).where(eq(errorCodes.id, data.id)).run();
+    db.update(errorCodes)
+      .set({ ...values, updatedAt: now })
+      .where(eq(errorCodes.id, data.id))
+      .run();
     return;
   }
   db.insert(errorCodes)
