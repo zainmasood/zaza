@@ -46,7 +46,10 @@ export function saveEngineer(
   };
 
   if (data.id) {
-    db.update(engineers).set(values).where(eq(engineers.id, data.id)).run();
+    db.update(engineers)
+      .set({ ...values, updatedAt: new Date().toISOString().replace("T", " ").slice(0, 19) })
+      .where(eq(engineers.id, data.id))
+      .run();
     return { id: data.id };
   }
 

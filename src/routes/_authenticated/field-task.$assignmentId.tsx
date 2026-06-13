@@ -60,6 +60,18 @@ type QueuedFieldReport = {
   payload: FieldReportPayload;
 };
 
+type KnowledgeArticleItem = {
+  id: string;
+  title: string;
+  effectiveness_rate?: number;
+  usage_count_total?: number;
+  usage_count?: number;
+  lifecycle_state?: string;
+  match_reason?: string;
+  quality_score_v2?: number;
+  decline_score?: number;
+};
+
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -246,7 +258,7 @@ function FieldTaskPage() {
       try {
         setCachedBundle(JSON.parse(cachedRaw));
       } catch (error) {
-        console.warn('Failed to restore cached bundle', error);
+        console.warn("Failed to restore cached bundle", error);
       }
     }
   }, [taskCacheKey]);
@@ -272,7 +284,7 @@ function FieldTaskPage() {
         setForm((prev) => ({ ...prev, ...parsed }));
         setPhotos(parsed.photos ?? []);
       } catch (error) {
-        console.warn('Failed to restore draft', error);
+        console.warn("Failed to restore draft", error);
       }
     }
   }, [draftKey]);
@@ -547,20 +559,24 @@ function FieldTaskPage() {
             <CardTitle className="text-sm">مكوّنات النظام + السجل السابق</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
-            {(data?.installed_components ?? []).map((item: any) => (
-              <p key={item.id}>
-                • {item.product_model} × {item.quantity}
-              </p>
-            ))}
+            {(data?.installed_components ?? []).map(
+              (item: { id: string; product_model: string; quantity: number }) => (
+                <p key={item.id}>
+                  • {item.product_model} × {item.quantity}
+                </p>
+              ),
+            )}
             {(data?.installed_components ?? []).length === 0 && (
               <p className="text-muted-foreground">لا توجد مكونات مسجلة لهذا النظام.</p>
             )}
             <hr className="my-2" />
-            {(data?.previous_tickets ?? []).slice(0, 3).map((item: any) => (
-              <p key={item.id}>
-                تذكرة #{item.id.slice(0, 8)} - {item.status}
-              </p>
-            ))}
+            {(data?.previous_tickets ?? [])
+              .slice(0, 3)
+              .map((item: { id: string; status: string }) => (
+                <p key={item.id}>
+                  تذكرة #{item.id.slice(0, 8)} - {item.status}
+                </p>
+              ))}
             {(data?.previous_tickets ?? []).length === 0 && (
               <p className="text-muted-foreground">لا توجد تذاكر سابقة.</p>
             )}
@@ -706,35 +722,41 @@ function FieldTaskPage() {
                 <p className="font-medium text-muted-foreground">حلول ناجحة حديثة مشابهة</p>
                 {(recommendations?.recent_successful_resolutions ?? [])
                   .slice(0, 2)
-                  .map((item: any) => (
-                    <div key={item.ticket_id} className="rounded border p-2">
-                      <div className="mb-1 flex flex-wrap items-center gap-2">
-                        <Badge variant="outline">#{item.ticket_id.slice(0, 8)}</Badge>
-                        {item.solution_type && (
-                          <Badge variant="secondary">{item.solution_type}</Badge>
+                  .map(
+                    (item: {
+                      ticket_id: string;
+                      solution_type?: string;
+                      remote_solution_notes?: string;
+                    }) => (
+                      <div key={item.ticket_id} className="rounded border p-2">
+                        <div className="mb-1 flex flex-wrap items-center gap-2">
+                          <Badge variant="outline">#{item.ticket_id.slice(0, 8)}</Badge>
+                          {item.solution_type && (
+                            <Badge variant="secondary">{item.solution_type}</Badge>
+                          )}
+                        </div>
+                        <p className="line-clamp-2 text-muted-foreground">
+                          {item.remote_solution_notes || "لا توجد ملاحظات حل مسجلة"}
+                        </p>
+                        {item.remote_solution_notes && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="mt-2"
+                            onClick={() =>
+                              setForm((p) => ({
+                                ...p,
+                                work_done: p.work_done || item.remote_solution_notes || "",
+                              }))
+                            }
+                          >
+                            استخدام كنقطة بداية
+                          </Button>
                         )}
                       </div>
-                      <p className="line-clamp-2 text-muted-foreground">
-                        {item.remote_solution_notes || "لا توجد ملاحظات حل مسجلة"}
-                      </p>
-                      {item.remote_solution_notes && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="mt-2"
-                          onClick={() =>
-                            setForm((p) => ({
-                              ...p,
-                              work_done: p.work_done || item.remote_solution_notes,
-                            }))
-                          }
-                        >
-                          استخدام كنقطة بداية
-                        </Button>
-                      )}
-                    </div>
-                  ))}
+                    ),
+                  )}
               </div>
             )}
 
@@ -749,7 +771,7 @@ function FieldTaskPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">بدون</SelectItem>
-                {(data?.knowledge_articles ?? []).map((item: any) => (
+                {(data?.knowledge_articles ?? []).map((item: KnowledgeArticleItem) => (
                   <SelectItem key={item.id} value={item.id}>
                     {item.title} • {item.effectiveness_rate ?? 0}% • استخدام{" "}
                     {item.usage_count_total ?? item.usage_count ?? 0} •{" "}
@@ -768,14 +790,14 @@ function FieldTaskPage() {
               <div className="space-y-1 text-xs text-muted-foreground">
                 <p>
                   {(data?.knowledge_articles ?? []).find(
-                    (item: any) => item.id === form.knowledge_base_id,
+                    (item: KnowledgeArticleItem) => item.id === form.knowledge_base_id,
                   )?.match_reason ?? "اقتراح سياقي"}
                 </p>
                 <p>
                   جودة:{" "}
                   {Math.round(
                     (((data?.knowledge_articles ?? []).find(
-                      (item: any) => item.id === form.knowledge_base_id,
+                      (item: KnowledgeArticleItem) => item.id === form.knowledge_base_id,
                     )?.quality_score_v2 ?? 0) as number) * 100,
                   )}
                   %
@@ -784,7 +806,7 @@ function FieldTaskPage() {
                   التدهور:{" "}
                   {Math.round(
                     (((data?.knowledge_articles ?? []).find(
-                      (item: any) => item.id === form.knowledge_base_id,
+                      (item: KnowledgeArticleItem) => item.id === form.knowledge_base_id,
                     )?.decline_score ?? 0) as number) * 100,
                   )}
                   %

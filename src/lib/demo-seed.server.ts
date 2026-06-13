@@ -211,8 +211,20 @@ export async function seedDemoData(currentUserId?: string) {
     { group: "governorates", value: "baghdad", label: "بغداد", sort_order: 1 },
     { group: "governorates", value: "basra", label: "البصرة", sort_order: 2 },
     { group: "governorates", value: "erbil", label: "أربيل", sort_order: 3 },
-    { group: "cities", value: "baghdad_karkh", label: "الكرخ", parent_value: "baghdad", sort_order: 1 },
-    { group: "cities", value: "baghdad_rusafa", label: "الرصافة", parent_value: "baghdad", sort_order: 2 },
+    {
+      group: "cities",
+      value: "baghdad_karkh",
+      label: "الكرخ",
+      parent_value: "baghdad",
+      sort_order: 1,
+    },
+    {
+      group: "cities",
+      value: "baghdad_rusafa",
+      label: "الرصافة",
+      parent_value: "baghdad",
+      sort_order: 2,
+    },
     { group: "specializations", value: "solar", label: "طاقة شمسية", sort_order: 1 },
     { group: "specializations", value: "inverters", label: "انفرترات", sort_order: 2 },
   ];

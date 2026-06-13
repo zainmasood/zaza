@@ -36,10 +36,13 @@ export function saveSystemOption(
   };
 
   if (data.id) {
-    db.update(systemOptions).set(values).where(eq(systemOptions.id, data.id)).run();
+    db.update(systemOptions)
+      .set({ ...values, updatedAt: new Date().toISOString().replace("T", " ").slice(0, 19) })
+      .where(eq(systemOptions.id, data.id))
+      .run();
     return;
   }
-  
+
   db.insert(systemOptions)
     .values({ id: crypto.randomUUID(), ...values })
     .run();

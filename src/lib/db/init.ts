@@ -48,10 +48,10 @@ export function initDb(): void {
       CREATE INDEX IF NOT EXISTS idx_system_options_group ON system_options("group");
       CREATE INDEX IF NOT EXISTS idx_system_options_parent ON system_options(parent_value);
       CREATE TRIGGER IF NOT EXISTS trg_system_options_updated_at
-        BEFORE UPDATE ON system_options
+        AFTER UPDATE ON system_options
         FOR EACH ROW
       BEGIN
-        SET NEW.updated_at = datetime('now');
+        UPDATE system_options SET updated_at = datetime('now') WHERE id = NEW.id;
       END;
     `;
     applySchemaStatements(rawDb, schema);

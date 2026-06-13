@@ -141,7 +141,7 @@ function AssignmentsPage() {
       const parsed = JSON.parse(raw) as Record<string, unknown>[];
       if (Array.isArray(parsed)) setCachedAssignments(parsed);
     } catch (error) {
-      console.warn('Failed to restore assignment cache', error);
+      console.warn("Failed to restore assignment cache", error);
     }
   }, [assignmentsCacheKey]);
 

@@ -3,9 +3,15 @@ import { Badge } from "@/components/ui/badge";
 const TICKET_STATUS_MAP: Record<string, { label: string; color: string }> = {
   open: { label: "مفتوحة", color: "border-blue-200 bg-blue-50 text-blue-700" },
   in_progress: { label: "قيد المعالجة", color: "border-yellow-200 bg-yellow-50 text-yellow-700" },
-  resolved_remote: { label: "تم الحل عن بعد", color: "border-green-200 bg-green-50 text-green-700" },
+  resolved_remote: {
+    label: "تم الحل عن بعد",
+    color: "border-green-200 bg-green-50 text-green-700",
+  },
   assigned_field: { label: "تم التكليف", color: "border-purple-200 bg-purple-50 text-purple-700" },
-  resolved_field: { label: "تم الحل ميدانياً", color: "border-green-200 bg-green-50 text-green-700" },
+  resolved_field: {
+    label: "تم الحل ميدانياً",
+    color: "border-green-200 bg-green-50 text-green-700",
+  },
   closed: { label: "مغلقة", color: "border-gray-200 bg-gray-50 text-gray-700" },
 };
 

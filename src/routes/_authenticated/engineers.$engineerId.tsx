@@ -163,9 +163,7 @@ function EngineerDetailPage() {
                 <Badge variant="outline" className={avail.color}>
                   {avail.label}
                 </Badge>
-                <Badge variant="secondary">
-                  {typeLabels[engineer.type] ?? engineer.type}
-                </Badge>
+                <Badge variant="secondary">{typeLabels[engineer.type] ?? engineer.type}</Badge>
                 {engineer.specialization && (
                   <Badge variant="outline">
                     <Wrench className="ml-1 h-3 w-3" />
@@ -218,11 +216,7 @@ function EngineerDetailPage() {
               {(engineer.governorate || engineer.city) && (
                 <div className="flex items-center gap-2 text-sm">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>
-                    {[engineer.governorate, engineer.city]
-                      .filter(Boolean)
-                      .join(" - ")}
-                  </span>
+                  <span>{[engineer.governorate, engineer.city].filter(Boolean).join(" - ")}</span>
                 </div>
               )}
               <div className="flex items-center gap-2 text-sm">
@@ -291,10 +285,7 @@ function EngineerDetailPage() {
               <TableBody>
                 {engineerAssignments.length === 0 ? (
                   <TableRow>
-                    <TableCell
-                      colSpan={4}
-                      className="py-8 text-center text-muted-foreground"
-                    >
+                    <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
                       لا توجد مهام مسجلة لهذا المهندس.
                     </TableCell>
                   </TableRow>
@@ -302,17 +293,12 @@ function EngineerDetailPage() {
                   engineerAssignments.map((a) => (
                     <TableRow key={a.id}>
                       <TableCell className="font-medium">
-                        {assignmentTypeLabels[a.assignment_type] ??
-                          a.assignment_type}
+                        {assignmentTypeLabels[a.assignment_type] ?? a.assignment_type}
                       </TableCell>
                       <TableCell>
                         <AssignmentStatusBadge status={a.status} />
                       </TableCell>
-                      <TableCell>
-                        {a.scheduled_date
-                          ? formatDate(a.scheduled_date)
-                          : "—"}
-                      </TableCell>
+                      <TableCell>{a.scheduled_date ? formatDate(a.scheduled_date) : "—"}</TableCell>
                       <TableCell className="max-w-[200px] truncate text-sm text-muted-foreground">
                         {a.notes || "—"}
                       </TableCell>

@@ -14,12 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
@@ -150,17 +145,24 @@ function CatalogPage() {
     });
   }, [products, brands, categories, search, categoryFilter, brandFilter, activeFilter]);
 
-  const startEditCategory = (item: any) => {
+  const startEditCategory = (item: { id: string; name_ar: string; slug: string }) => {
     setCategoryForm({ id: item.id, name_ar: item.name_ar, slug: item.slug });
     setCategoryOpen(true);
   };
 
-  const startEditBrand = (item: any) => {
+  const startEditBrand = (item: { id: string; name: string; category_id: string }) => {
     setBrandForm({ id: item.id, name: item.name, category_id: item.category_id });
     setBrandOpen(true);
   };
 
-  const startEditProduct = (item: any) => {
+  const startEditProduct = (item: {
+    id: string;
+    category_id: string;
+    brand_id: string;
+    model: string;
+    description: string | null;
+    is_active: boolean;
+  }) => {
     setProductForm({
       id: item.id,
       category_id: item.category_id,
@@ -267,13 +269,13 @@ function CatalogPage() {
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold">{products.filter(p => p.is_active).length}</p>
+            <p className="text-2xl font-bold">{products.filter((p) => p.is_active).length}</p>
             <p className="text-sm text-muted-foreground">منتجات نشطة</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold">{products.filter(p => !p.is_active).length}</p>
+            <p className="text-2xl font-bold">{products.filter((p) => !p.is_active).length}</p>
             <p className="text-sm text-muted-foreground">غير نشطة</p>
           </CardContent>
         </Card>
@@ -282,7 +284,9 @@ function CatalogPage() {
       {isError && (
         <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-center text-destructive">
           تعذر تحميل البيانات.
-          <Button variant="link" onClick={() => refetch()}>إعادة المحاولة</Button>
+          <Button variant="link" onClick={() => refetch()}>
+            إعادة المحاولة
+          </Button>
         </div>
       )}
 
@@ -341,13 +345,39 @@ function CatalogPage() {
             </div>
             {canManage && (
               <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => { setCategoryForm({ id: '', name_ar: '', slug: '' }); setCategoryOpen(true); }}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setCategoryForm({ id: "", name_ar: "", slug: "" });
+                    setCategoryOpen(true);
+                  }}
+                >
                   إضافة فئة
                 </Button>
-                <Button variant="secondary" onClick={() => { setBrandForm({ id: '', name: '', category_id: '' }); setBrandOpen(true); }}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setBrandForm({ id: "", name: "", category_id: "" });
+                    setBrandOpen(true);
+                  }}
+                >
                   إضافة علامة
                 </Button>
-                <Button onClick={() => { setProductForm({ id: '', category_id: '', brand_id: '', model: '', description: '', is_active: true }); setProductOpen(true); }}>إضافة منتج</Button>
+                <Button
+                  onClick={() => {
+                    setProductForm({
+                      id: "",
+                      category_id: "",
+                      brand_id: "",
+                      model: "",
+                      description: "",
+                      is_active: true,
+                    });
+                    setProductOpen(true);
+                  }}
+                >
+                  إضافة منتج
+                </Button>
               </div>
             )}
           </div>
@@ -417,7 +447,10 @@ function CatalogPage() {
                           </TableCell>
                           <TableCell>
                             {item.is_active ? (
-                              <Badge variant="outline" className="border-green-200 bg-green-50 text-green-700">
+                              <Badge
+                                variant="outline"
+                                className="border-green-200 bg-green-50 text-green-700"
+                              >
                                 نشط
                               </Badge>
                             ) : (
